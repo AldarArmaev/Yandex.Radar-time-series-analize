@@ -1,52 +1,73 @@
-# Анализ и прогнозирование трафика Яндекс.Радар
+# Yandex Radar Project
 
-Сравнение классических статистических подходов и методов машинного обучения для прогноза ежедневных просмотров.
+Time series analysis and forecasting project for Yandex and Google traffic data.
 
-## 📁 Описание проекта
+## Project Structure
 
-*   **Цель:** Разработать модель для краткосрочного прогнозирования интернет-трафика. Провести сравнительный анализ эффективности моделей ARIMA, линейной регрессии и градиентного бустинга (CatBoost) на реальных данных.
-*   **Данные:**
-    *   **Источник:** Агрегированные данные с сервиса [Яндекс.Радар](https://radar.yandex.ru/).
-    *   **Период:** с июля 2023 по январь 2025 года.
-    *   **Частота:** Ежедневная.
-    *   **Описание признаков:** Исходный ряд содержит дату (`date`) и количество визитов (`visits`).
+```
+/workspace
+├── config/              # Configuration files
+│   ├── __init__.py
+│   └── settings.py      # Project settings and parameters
+├── src/                 # Source code
+│   ├── __init__.py
+│   ├── data_loader.py   # Data loading module
+│   ├── preprocessor.py  # Data preprocessing
+│   ├── feature_engineer.py  # Feature engineering
+│   ├── models.py        # Model implementations
+│   ├── evaluators.py    # Model evaluation
+│   └── utils.py         # Utility functions
+├── tests/               # Unit tests
+│   ├── __init__.py
+│   └── test_preprocessor.py
+├── notebooks/           # Jupyter notebooks
+│   └── main_pipeline.ipynb
+├── requirements.txt     # Python dependencies
+└── README.md           # This file
+```
 
-## 🛠️ Технологии и библиотеки
+## Installation
 
-*   Python 3.+
-*   Pandas, NumPy
-*   Matplotlib, Seaborn
-*   Statsmodels (для ADF-теста, ACF/PACF, моделей ARIMA/SARIMA)
-*   Scikit-learn (для линейной регрессии и метрик)
-*   CatBoost (для градиентного бустинга)
+```bash
+pip install -r requirements.txt
+```
 
-## 🚀 Основные этапы анализа
+## Usage
 
-1.  **Разведочный анализ (EDA):** Визуализация ряда, выявление тренда и сезонности.
-2.  **Предобработка и feature engineering:** Для линейной регрессии и CatBoost были созданы признаки: лаги, бинарные индикаторы праздников, взвешенные признаки праздников, дни недели, бинарные индикаторы выходных. Для кодирования цикличности месяца/дня месяца использовалось преобразование в гармоники (`sin(2πy/n)`, `cos(2πy/n)`).
-3.  **Проверка на стационарность:** Использование теста Дики-Фуллера (ADF).
-4.  **Построение моделей:**
-    *   **ARIMA/SARIMA:** Подбор параметров с использованием `auto_arima`.
-    *   **Линейная регрессия:** Обучение на сгенерированных признаках.
-    *   **CatBoost:** Обучение градиентного бустинга.
-5.  **Оценка качества:** Сравнение моделей по метрикам MAE, RMSE, MAPE на тестовой выборке. Анализ остатков на автокорреляцию (Ljung-Box test) и нормальность (Q-Q plot, тест Шапиро-Уилка).
+### Running the Pipeline
 
-## 📈 Ключевые выводы и результаты
+Open the Jupyter notebook:
+```bash
+jupyter notebook notebooks/main_pipeline.ipynb
+```
 
-*   **Анализ данных:** Ряд демонстрирует сложный восходящий тренд и ярко выраженную **недельную и годовую сезонность**. Пики посещаемости приходятся на начало недели (понедельник, вторник). Медиана ряда составляет **165 млн** визитов, стандартное отклонение — **20 млн**.
-*   **Результаты моделей (на тестовой выборке):**
-    *   **Линейная регрессия:** RMSE = **2.6 млн**, MAPE = **1.14%**
-    *   **SARIMAX:** RMSE = **3.2 млн**, MAPE = **1.44%**
-    *   **SARIMA:** RMSE = **6.6 млн**, MAPE = **2.96%**
-*   **Сравнительный анализ:**
-    *   **Линейная регрессия** показала наилучшие метрики ошибки (MAPE на **21% лучше**, чем у SARIMAX). Однако анализ остатков выявил **проблему автокорреляции**, что указывает на неучтенные моделью временные зависимости.
-    *   **SARIMAX**  удовлетворительные метрики, при этом остатки модели являются белым шумом (автокорреляция отсутствует). Основной проблемой данной модели является **отклонение распределения остатков от нормального**.
-    *   **SARIMA** (без учета экзогенных переменных) показала значительно более слабый результат, что подчеркивает важность учета внешних факторов (праздников).
+### Running Tests
 
-## 🔚 Заключение
+```bash
+pytest tests/
+```
 
-Проект показал классический компромисс в анализе временных рядов:
-*   Для задач, где приоритетом является **минимальная ошибка точечного прогноза** и интерпретируемость признаков, может быть выбрана **линейная регрессия** с учетом ее ограничений.
-*   Если критически важна **статистическая корректность модели** (независимость остатков) для построения доверительных интервалов, более предпочтительной является **SARIMAX**, несмотря на несколько бóльшую ошибку.
+## Key Features
 
-Окончательный выбор модели должен определяться конкретной бизнес-задачей. Для дальнейшего улучшения результатов можно экспериментировать с гибридными подходами и более сложными ансамблевыми моделями.
+- **Data Loading**: Clean and structured data loading with date parsing
+- **Preprocessing**: Time features, holiday features, lag features
+- **Feature Engineering**: Trigonometric features, one-hot encoding
+- **Models**: SARIMAX and CatBoost implementations
+- **Evaluation**: Comprehensive metrics (MAE, RMSE, MAPE, R2)
+
+## Code Standards
+
+This project follows PEP 8 standards:
+- Type hints for all functions
+- Docstrings for classes and methods
+- Consistent naming conventions (snake_case)
+- Proper error handling
+- Modular architecture
+
+## Configuration
+
+Edit `config/settings.py` to customize:
+- Data paths
+- Holiday weights
+- Model parameters
+- Feature columns
